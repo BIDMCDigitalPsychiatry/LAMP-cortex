@@ -52,17 +52,17 @@ def get_data_tags_df(participants):
         ## get screen state ##
         screen_state = 0
         for time_val in range(start_time, end_time, MS_IN_DAY):
-            ss_data = LAMP.SensorEvent.all_by_participant(participant_id=part["participant_id"],
+            ss_data = LAMP.SensorEvent.all_by_participant(part["participant_id"],
                                                      origin="lamp.device_state",
                                                      _from=time_val,
                                                      to=time_val+MS_IN_DAY,
-                                                     _limit=1)["data"]
+                                                     limit=1)["data"]
             if len(ss_data) > 0:
                 screen_state += 1
         prev_screen_state = LAMP.SensorEvent.all_by_participant(
-                                        participant_id=part["participant_id"],
+                                        part["participant_id"],
                                         origin="lamp.device_state",
-                                        _limit=1)["data"]
+                                        limit=1)["data"]
         if len(prev_screen_state) == 0:
             prev_screen_state = None
         else:

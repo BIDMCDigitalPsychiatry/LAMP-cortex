@@ -115,13 +115,13 @@ class ParticipantExt():
         :param step ms 
         """
         timezones=pd.DataFrame(columns=['UTC_timestamp','UTC_datetime','UTC_target','timezone'])
-        sensor_end=LAMP.SensorEvent.all_by_participant('U8867867767',_limit=1)['data'][0]['timestamp']
-        activity_end=LAMP.ActivityEvent.all_by_participant('U4242859528',_limit=1)['data'][0]['timestamp']
+        sensor_end=LAMP.SensorEvent.all_by_participant('U8867867767',limit=1)['data'][0]['timestamp']
+        activity_end=LAMP.ActivityEvent.all_by_participant('U4242859528',limit=1)['data'][0]['timestamp']
         time_end=datetime.datetime.fromtimestamp(np.max((int(sensor_end/1000),int(activity_end/1000))))
         time_end=datetime.datetime.combine(time_end.date(),datetime.time(12,0,0))
         UTC_target=(int(time_end.timestamp()*1000))
 
-        next_event=LAMP.SensorEvent.all_by_participant('U89170266',origin='lamp.gps',_limit=1,to=time_end.timestamp()*1000)['data']
+        next_event=LAMP.SensorEvent.all_by_participant('U89170266',origin='lamp.gps',limit=1,to=time_end.timestamp()*1000)['data']
         while next_event :
             UTC_timestamp=next_event[0]['timestamp']
             UTC_datetime=datetime.datetime.fromtimestamp((int(UTC_timestamp/1000)))
@@ -130,7 +130,7 @@ class ParticipantExt():
             UTC_target_dt=datetime.datetime.fromtimestamp(int(UTC_target/1000))
             timezones=timezones.append({'UTC_timestamp':UTC_timestamp,'UTC_datetime':UTC_datetime,'UTC_target':UTC_target_dt,'timezone':timezone}, ignore_index=True)
             UTC_target-=step
-            next_event=LAMP.SensorEvent.all_by_participant('U4242859528',origin='lamp.gps',_limit=1,to=UTC_target)['data']
+            next_event=LAMP.SensorEvent.all_by_participant('U4242859528',origin='lamp.gps',limit=1,to=UTC_target)['data']
         else:
             tz = pytz.timezone(datetime.datetime.now(tzlocal()).tzname()) #pytz.timezone('America/New_York')
             matched_gps_readings = pd.Series([tz] * len(results[dom]))

@@ -19,11 +19,17 @@ import yaml
 import LAMP
 # Connect to the LAMP API server.
 # Environment variables are required to run cortex.
-if not 'LAMP_ACCESS_KEY' in os.environ or not 'LAMP_SECRET_KEY' in os.environ:
-    raise Exception("You must configure `LAMP_ACCESS_KEY` and `LAMP_SECRET_KEY`"
-                    + " (and optionally `LAMP_SERVER_ADDRESS`) to use Cortex.")
-LAMP.connect(os.getenv('LAMP_ACCESS_KEY'), os.getenv('LAMP_SECRET_KEY'),
+if 'LAMP_API_KEY' in os.environ:
+    LAMP.connect(server_address=os.getenv("LAMP_SERVER_ADDRESS", "api.lamp.digital"), api_key=os.getenv("LAMP_API_KEY"))
+elif "LAMP_ACCESS_KEY" in os.environ and "LAMP_SECRET_KEY" in os.environ:
+    LAMP.connect(os.getenv('LAMP_ACCESS_KEY'), os.getenv('LAMP_SECRET_KEY'),
              os.getenv('LAMP_SERVER_ADDRESS', 'api.lamp.digital'))
+else:
+    raise Exception("""Depending on your server version, you must configure either:
+    - `LAMP_ACCESS_KEY` and `LAMP_SECRET_KEY`
+    - OR `LAMP_API_KEY`
+    You may optionally configure `LAMP_SERVER_ADDRESS`. The default is 'api.lamp.digital'
+    """)
 
 # Get a universal logger to share with all feature functions.
 logging.basicConfig(stream=sys.stderr, level=logging.DEBUG,
@@ -326,7 +332,7 @@ def raw_feature(name, dependencies):
                                                origin=name,
                                                _from=int(kwgs['start']),
                                                to=int(kwgs['end']),
-                                               _limit=int(kwgs['_limit']))['data']
+                                               limit=int(kwgs['_limit']))['data']
             while (kwgs['recursive'] and
                    (len(data) == MAX_RETURN_SIZE or len(data_next) == MAX_RETURN_SIZE)):
                 to = data[-1]['timestamp']
@@ -334,7 +340,7 @@ def raw_feature(name, dependencies):
                                                         origin=name,
                                                         _from=int(kwgs['start']),
                                                         to=int(to),
-                                                        _limit=int(kwgs['_limit']))['data']
+                                                        limit=int(kwgs['_limit']))['data']
                 data += data_next
             # Special case for screen_ state and device state mapping to the same thing
             if name == "lamp.device_state":
@@ -343,7 +349,7 @@ def raw_feature(name, dependencies):
                                                origin="lamp.screen_state",
                                                _from=int(kwgs['start']),
                                                to=int(kwgs['end']),
-                                               _limit=int(kwgs['_limit']))['data']
+                                               limit=int(kwgs['_limit']))['data']
                 while (kwgs['recursive'] and
                        (len(data_screen_state) == MAX_RETURN_SIZE or
                         len(data_next) == MAX_RETURN_SIZE)):
@@ -352,7 +358,7 @@ def raw_feature(name, dependencies):
                                                             origin="lamp.screen_state",
                                                             _from=int(kwgs['start']),
                                                             to=int(to),
-                                                            _limit=int(kwgs['_limit']))['data']
+                                                            limit=int(kwgs['_limit']))['data']
                     data_screen_state += data_next
                 data += data_screen_state
             ret = [{'timestamp': x['timestamp'], **x['data']} for x in data]
@@ -387,14 +393,14 @@ def raw_feature(name, dependencies):
             data = LAMP.ActivityEvent.all_by_participant(kwgs['id'],
                                                _from=int(kwgs['start']),
                                                to=int(kwgs['end']),
-                                               _limit=int(kwgs['_limit']))['data']
+                                               limit=int(kwgs['_limit']))['data']
             while (kwgs['recursive'] and
                    (len(data) == int(kwgs['_limit'])) or len(data_next) == int(kwgs['_limit'])):
                 to = data[-1]['timestamp']
                 data_next = LAMP.ActivityEvent.all_by_participant(kwgs['id'],
                                                         _from=int(kwgs['start']),
                                                         to=int(to),
-                                                        _limit=int(kwgs['_limit']))['data']
+                                                        limit=int(kwgs['_limit']))['data']
                 data += data_next
 
             # Get only activity events with the required spec
