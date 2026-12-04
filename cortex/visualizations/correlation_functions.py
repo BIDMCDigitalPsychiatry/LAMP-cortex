@@ -82,7 +82,7 @@ def get_avg_var_data(parts, scoring_guide, other_global_feats, other_local_feats
         start_time = 0
         if time_to_include[0] != -1:
             start_time = LAMP.SensorEvent.all_by_participant(part,
-                                                             _limit=-1)["data"]
+                                                             limit=-1)["data"]
             if len(start_time) > 0 and "timestamp" in start_time[0]:
                 start_time = start_time[0]["timestamp"] + time_to_include[0]
             else:

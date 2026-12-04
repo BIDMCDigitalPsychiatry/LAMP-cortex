@@ -268,7 +268,7 @@ def get_survey_names(participant_id, db="LAMP", client_url=None, client=None):
         raise KeyError(f'Could not find the {db} database. '
                        + f'Did you mean one of {client.list_database_names()}')
 
-    df = LAMP.ActivityEvent.all_by_participant(participant_id, _limit=10000)["data"]
+    df = LAMP.ActivityEvent.all_by_participant(participant_id, limit=10000)["data"]
     df = pd.DataFrame(df)
     study_id = LAMP.Type.parent(participant_id)["data"]["Study"]
     survey_ids = {x["_id"]: {"name": x["name"], "spec": x["spec"]}

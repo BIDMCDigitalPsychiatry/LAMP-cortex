@@ -307,14 +307,14 @@ def active(id_list,
                                                    origin=target,
                                                    _from=start,
                                                    to=end,
-                                                   _limit=limit)['data']
+                                                   limit=limit)['data']
         while data and recursive:
             end = data[-1]['timestamp']
             data_next = LAMP.ActivityEvent.all_by_participant(_id,
                                                             origin=target,
                                                             _from=start,
                                                             to=end,
-                                                            _limit=limit)['data']
+                                                            limit=limit)['data']
             if not data_next:
                 break
             if data_next[-1]['timestamp'] == end:

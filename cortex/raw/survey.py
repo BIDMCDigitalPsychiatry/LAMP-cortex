@@ -59,14 +59,14 @@ def survey(replace_ids=True,
     raw = LAMP.ActivityEvent.all_by_participant(kwargs['id'],
                                                 _from=kwargs['start'],
                                                 to=kwargs['end'],
-                                                _limit=_limit)['data']
+                                                limit=_limit)['data']
     while (recursive and
            (len(raw) == MAX_RETURN_SIZE or len(data_next) == MAX_RETURN_SIZE)):
         to = raw[-1]['timestamp']
         data_next = LAMP.ActivityEvent.all_by_participant(kwargs['id'],
                                                 _from=kwargs['start'],
                                                 to=int(to),
-                                                _limit=_limit)['data']
+                                                limit=_limit)['data']
         raw += data_next
 
     def remove_duplicate_activity_events(raw_data):

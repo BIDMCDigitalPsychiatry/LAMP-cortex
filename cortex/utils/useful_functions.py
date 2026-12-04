@@ -102,7 +102,7 @@ def propagate_activity(base_user, activity_name, parts, excluded_tags=None):
 
     # Copy activity into all users
     for part in parts:
-        all_acts = LAMP.Activity.all_by_participant(participant_id=part)['data']
+        all_acts = LAMP.Activity.all_by_participant(part)['data']
         act_list = [x for x in all_acts if x["name"] == activity_name]
         for act in act_list:
             LAMP.Activity.update(activity_id=act['id'], activity_activity=copy_act)
@@ -144,6 +144,7 @@ def get_activity_names(part_id, sample_length = -1, end_of_window = int(time.tim
     df_act_events = pd.DataFrame(df_act_events)
     act_names = pd.DataFrame(LAMP.Activity.all_by_participant(part_id)["data"])
     df_names = []
+    
     for j in range(len(df_act_events)):
         if len(list(act_names[act_names["id"] == df_act_events.loc[j, "activity"]]["name"])) > 0:
             df_names.append(list(act_names[act_names["id"] ==

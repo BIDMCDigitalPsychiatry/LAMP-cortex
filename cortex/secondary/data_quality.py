@@ -53,11 +53,11 @@ def data_quality(feature, bin_size=-1, **kwargs):
     number_of_bins = len(range(kwargs["start"], kwargs["end"], bin_width))
 
     # check for the special case where there is no data
-    if len(LAMP.SensorEvent.all_by_participant(participant_id=kwargs["id"],
+    if len(LAMP.SensorEvent.all_by_participant(kwargs["id"],
                                                origin="lamp." + feature,
                                                _from=kwargs["start"],
                                                to=kwargs["end"],
-                                               _limit=1)['data']) == 0:
+                                               limit=1)['data']) == 0:
         return {'timestamp':kwargs['start'], 'value': 0}
     if number_of_bins > threshold:
         if feature == "accelerometer":
@@ -73,9 +73,9 @@ def data_quality(feature, bin_size=-1, **kwargs):
         count = 0
         total_bins = (kwargs["end"] - kwargs["start"]) / bin_width
         for i in range(kwargs["start"], kwargs["end"], bin_width):
-            if len(LAMP.SensorEvent.all_by_participant(participant_id=kwargs["id"],
+            if len(LAMP.SensorEvent.all_by_participant(kwargs["id"],
                 origin="lamp." + feature, _from=i, to=i + bin_width,
-                                            _limit=1)['data']) > 0:
+                                            limit=1)['data']) > 0:
                 count += 1
         _data_quality = count / total_bins
 
